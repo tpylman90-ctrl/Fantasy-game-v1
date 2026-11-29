@@ -40,8 +40,8 @@ for position, power, size in [((2,-3,4), 550, 3), ((-3,-1,2), 230, 4), ((0,3,3),
     light.data.size = size * height
     aim(light, target)
 scene.render.engine = "CYCLES"
-scene.cycles.samples = 16
-scene.cycles.use_denoising = True
+scene.cycles.samples = 32
+scene.cycles.use_denoising = False
 scene.render.resolution_x = 720
 scene.render.resolution_y = 720
 scene.render.resolution_percentage = 100
