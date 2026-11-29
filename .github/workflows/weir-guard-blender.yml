@@ -1,0 +1,28 @@
+name: Weir Guard Blender
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/weir-guard-blender.yml'
+      - 'tools/weir_guard.py'
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Blender
+        run: sudo apt-get update -qq && sudo apt-get install -y blender
+      - name: Fetch CC0 Quaternius base
+        run: |
+          mkdir -p review
+          curl -fL --retry 3 https://raw.githubusercontent.com/programasweights/avatar/main/public/assets/character.glb -o review/original.glb
+      - name: Render and export
+        run: blender -b -t 4 --python-exit-code 1 -P tools/weir_guard.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: weir-guard-proportion-review
+          path: review/
+          if-no-files-found: error
