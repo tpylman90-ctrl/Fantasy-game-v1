@@ -2,6 +2,7 @@ name: Weir Guard Blender
 on:
   workflow_dispatch:
   push:
+    branches: [main]
     paths:
       - '.github/workflows/weir-guard-blender.yml'
       - 'tools/weir_guard.py'
@@ -10,17 +11,29 @@ permissions:
 jobs:
   preview:
     runs-on: ubuntu-24.04
-    timeout-minutes: 12
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - name: Install Blender
-        run: sudo apt-get update -qq && sudo apt-get install -y blender
       - name: Fetch CC0 Quaternius base
         run: |
           mkdir -p review
           curl -fL --retry 3 https://raw.githubusercontent.com/programasweights/avatar/main/public/assets/character.glb -o review/original.glb
-      - name: Render and export
-        run: blender -b -t 4 --python-exit-code 1 -P tools/weir_guard.py
+          echo 'd6f3b64cab629f6ddca9ba063811aeffd3663a8a4e49ade47cd9505dc2bbd70f  review/original.glb' | sha256sum -c -
+      - name: Render and export with Blender 4.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          docker run --rm -v "$GITHUB_WORKSPACE:/workspace" -w /workspace \
+            --entrypoint /bin/bash blenderkit/headless-blender:blender-4.3 -lc '
+              set -euo pipefail
+              BIN="$(command -v blender || true)"
+              if [[ -z "$BIN" ]]; then BIN="$(find / -maxdepth 8 -type f -name blender -executable 2>/dev/null | head -1)"; fi
+              test -x "$BIN"
+              "$BIN" --background --factory-startup -t 4 --python-exit-code 1 --python tools/weir_guard.py
+            ' 2>&1 | tee review/blender.log
+          for file in original.glb original.png adjusted.png weir_guard_base.glb weir_guard_base.blend SOURCE.txt; do
+            test -s "review/$file"
+          done
       - uses: actions/upload-artifact@v4
         with:
           name: weir-guard-proportion-review
