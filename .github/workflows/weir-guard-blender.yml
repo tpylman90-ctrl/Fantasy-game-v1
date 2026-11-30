@@ -6,6 +6,7 @@ on:
     paths:
       - '.github/workflows/weir-guard-blender.yml'
       - 'tools/weir_guard.py'
+      - 'tools/weir_guard_spearman.py'
 permissions:
   contents: read
 jobs:
@@ -30,12 +31,13 @@ jobs:
               if [[ -z "$BIN" ]]; then BIN="$(find / -maxdepth 8 -type f -name blender -executable 2>/dev/null | head -1)"; fi
               test -x "$BIN"
               "$BIN" --background --factory-startup -t 4 --python-exit-code 1 --python tools/weir_guard.py
+              "$BIN" --background --factory-startup -t 4 --python-exit-code 1 --python tools/weir_guard_spearman.py
             ' 2>&1 | tee review/blender.log
-          for file in original.glb original.png adjusted.png weir_guard_base.glb weir_guard_base.blend SOURCE.txt; do
+          for file in original.glb original.png adjusted.png weir_guard_base.glb weir_guard_base.blend SOURCE.txt spearman.png gameplay_distance.png weir_guard_spearman.glb weir_guard_spearman.blend; do
             test -s "review/$file"
           done
       - uses: actions/upload-artifact@v4
         with:
-          name: weir-guard-proportion-review
+          name: weir-guard-spearman-review
           path: review/
           if-no-files-found: error
